@@ -13,11 +13,16 @@ This guide turns **289 pages** of grown-up law into **short stories** anyone can
 
 ---
 
-## 🎮 Try the Animated Storybook
+## 🎮 Try the Interactive Guide (2 modes)
 
-**Best way to learn:** open our interactive storybook. Meet **Reggie the Robot**, collect stars, and flip word cards!
+**Best way to learn:** open the interactive guide and pick your mode:
 
-👉 **[Open Animated Storybook](interactive/index.html)** *(works in any browser)*
+| 🌈 **Kids Mode** | 📖 **Standard Mode** |
+|------------------|----------------------|
+| Story slides, stars, Reggie the Robot | Full book, search, sidebar, flows |
+| Ages 8+ | Business owners & beginners |
+
+👉 **[Open Interactive Guide](interactive/index.html)** — switch modes anytime from the top bar.
 
 {% hint style="info" %}
 **On GitBook:** If the link above opens as code, use the full URL after you publish to GitHub Pages (see [Deploy Guide](DEPLOY.md)).

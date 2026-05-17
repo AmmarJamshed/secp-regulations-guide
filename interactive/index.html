@@ -3,790 +3,116 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SECP Rules for Kids 🌟</title>
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
-  <style>
-    :root {
-      --sky: #87ceeb;
-      --grass: #7cb342;
-      --sun: #ffd54f;
-      --coral: #ff8a80;
-      --purple: #b39ddb;
-      --pink: #f48fb1;
-      --white: #fffef9;
-      --ink: #2d3436;
-      --soft: #636e72;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; }
-    body {
-      font-family: 'Nunito', sans-serif;
-      background: linear-gradient(180deg, #e3f2fd 0%, #fff9c4 40%, #f3e5f5 100%);
-      color: var(--ink);
-      min-height: 100vh;
-      overflow-x: hidden;
-    }
-
-    /* Floating decorations */
-    .floaters {
-      position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden;
-    }
-    .floater {
-      position: absolute;
-      font-size: 2rem;
-      animation: floatAround 12s ease-in-out infinite;
-      opacity: .35;
-    }
-    @keyframes floatAround {
-      0%, 100% { transform: translate(0, 0) rotate(0deg); }
-      25% { transform: translate(20px, -30px) rotate(10deg); }
-      50% { transform: translate(-15px, 20px) rotate(-8deg); }
-      75% { transform: translate(25px, 15px) rotate(5deg); }
-    }
-
-    .wrap { position: relative; z-index: 1; max-width: 720px; margin: 0 auto; padding: 1rem 1rem 6rem; }
-
-    /* Mascot */
-    .mascot-bar {
-      display: flex; align-items: center; gap: 1rem;
-      background: var(--white);
-      border-radius: 24px;
-      padding: 1rem 1.25rem;
-      box-shadow: 0 8px 32px rgba(0,0,0,.08);
-      margin-bottom: 1.5rem;
-      border: 4px solid var(--sun);
-      animation: popIn .6s cubic-bezier(.34,1.56,.64,1);
-    }
-    @keyframes popIn {
-      from { transform: scale(.8); opacity: 0; }
-      to { transform: scale(1); opacity: 1; }
-    }
-    .mascot {
-      width: 72px; height: 72px;
-      background: linear-gradient(135deg, var(--coral), var(--pink));
-      border-radius: 50%;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 2.5rem;
-      animation: mascotBounce 2s ease infinite;
-      flex-shrink: 0;
-      border: 3px solid var(--ink);
-    }
-    @keyframes mascotBounce {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-8px); }
-    }
-    .mascot-speech {
-      flex: 1;
-      font-family: 'Fredoka', sans-serif;
-      font-size: 1.05rem;
-      line-height: 1.4;
-    }
-    .mascot-speech strong { color: #e17055; }
-
-    /* Hero */
-    .hero {
-      text-align: center;
-      padding: 1.5rem 0 2rem;
-    }
-    .hero h1 {
-      font-family: 'Fredoka', sans-serif;
-      font-size: clamp(1.8rem, 6vw, 2.6rem);
-      color: var(--ink);
-      line-height: 1.15;
-      animation: wiggle 3s ease infinite;
-    }
-    @keyframes wiggle {
-      0%, 100% { transform: rotate(0); }
-      25% { transform: rotate(-1deg); }
-      75% { transform: rotate(1deg); }
-    }
-    .hero .sub {
-      font-size: 1.1rem;
-      color: var(--soft);
-      margin-top: .5rem;
-    }
-    .stars-row {
-      display: flex; justify-content: center; gap: .5rem;
-      margin: 1rem 0;
-      font-size: 1.8rem;
-    }
-    .star { opacity: .25; transition: all .4s; transform: scale(.8); }
-    .star.earned { opacity: 1; transform: scale(1.2); animation: starPop .5s ease; }
-    @keyframes starPop {
-      0% { transform: scale(0); }
-      70% { transform: scale(1.4); }
-      100% { transform: scale(1.2); }
-    }
-
-    /* Chapter picker */
-    .chapter-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-      gap: .75rem;
-      margin-bottom: 2rem;
-    }
-    .ch-btn {
-      background: var(--white);
-      border: 3px solid transparent;
-      border-radius: 20px;
-      padding: 1rem .75rem;
-      text-align: center;
-      cursor: pointer;
-      transition: all .25s;
-      font-family: 'Fredoka', sans-serif;
-      font-size: .85rem;
-      color: var(--ink);
-      box-shadow: 0 4px 16px rgba(0,0,0,.06);
-    }
-    .ch-btn:hover, .ch-btn.active {
-      transform: translateY(-6px) scale(1.03);
-      border-color: var(--grass);
-      box-shadow: 0 12px 28px rgba(124,179,66,.25);
-    }
-    .ch-btn .emoji { font-size: 2rem; display: block; margin-bottom: .35rem; animation: emojiDance 2s ease infinite; }
-    .ch-btn:nth-child(odd) .emoji { animation-delay: .3s; }
-    @keyframes emojiDance {
-      0%, 100% { transform: rotate(-5deg) scale(1); }
-      50% { transform: rotate(5deg) scale(1.1); }
-    }
-    .ch-btn.done::after {
-      content: '⭐';
-      position: absolute;
-      top: 4px; right: 8px;
-      font-size: .9rem;
-    }
-    .ch-btn { position: relative; }
-
-    /* Story card */
-    .story-card {
-      background: var(--white);
-      border-radius: 28px;
-      padding: 1.75rem;
-      box-shadow: 0 12px 40px rgba(0,0,0,.1);
-      border: 4px solid var(--purple);
-      display: none;
-      animation: slideUp .5s ease;
-    }
-    .story-card.active { display: block; }
-    @keyframes slideUp {
-      from { opacity: 0; transform: translateY(40px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    .story-title {
-      font-family: 'Fredoka', sans-serif;
-      font-size: 1.5rem;
-      margin-bottom: .25rem;
-      color: #6c5ce7;
-    }
-    .story-official { font-size: .75rem; color: var(--soft); margin-bottom: 1rem; }
-
-    .slide {
-      display: none;
-      text-align: center;
-    }
-    .slide.active { display: block; animation: fadeSlide .4s ease; }
-    @keyframes fadeSlide {
-      from { opacity: 0; transform: translateX(20px); }
-      to { opacity: 1; transform: translateX(0); }
-    }
-    .slide-big-emoji {
-      font-size: 4.5rem;
-      margin: .5rem 0 1rem;
-      animation: bounceBig 1.2s ease infinite;
-    }
-    @keyframes bounceBig {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-12px); }
-    }
-    .slide-text {
-      font-size: 1.25rem;
-      line-height: 1.65;
-      font-weight: 600;
-      max-width: 520px;
-      margin: 0 auto 1.25rem;
-    }
-    .slide-text .highlight {
-      background: linear-gradient(120deg, var(--sun) 0%, var(--sun) 100%);
-      background-repeat: no-repeat;
-      background-size: 100% 40%;
-      background-position: 0 88%;
-      padding: 0 .15em;
-    }
-
-    /* Picture story strip */
-    .pic-strip {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: .35rem;
-      flex-wrap: wrap;
-      margin: 1rem 0;
-      padding: 1rem;
-      background: #f8f9fa;
-      border-radius: 16px;
-    }
-    .pic-step {
-      background: white;
-      padding: .5rem .75rem;
-      border-radius: 12px;
-      font-size: .8rem;
-      font-weight: 700;
-      border: 2px dashed #dfe6e9;
-      animation: stepPop .5s ease both;
-    }
-    .pic-arrow {
-      font-size: 1.2rem;
-      color: var(--grass);
-      animation: arrowMove 1s ease infinite;
-    }
-    @keyframes arrowMove {
-      0%, 100% { transform: translateX(0); }
-      50% { transform: translateX(5px); }
-    }
-    @keyframes stepPop {
-      from { transform: scale(0); opacity: 0; }
-      to { transform: scale(1); opacity: 1; }
-    }
-
-    /* Rule bubbles */
-    .bubbles { display: flex; flex-direction: column; gap: .6rem; margin-top: 1rem; text-align: left; }
-    .bubble {
-      display: flex; gap: .75rem;
-      background: #fff3e0;
-      border-radius: 16px;
-      padding: .85rem 1rem;
-      border-left: 6px solid var(--coral);
-      animation: bubbleIn .4s ease both;
-    }
-    @keyframes bubbleIn {
-      from { opacity: 0; transform: translateX(-20px); }
-      to { opacity: 1; transform: translateX(0); }
-    }
-    .bubble .b-emoji { font-size: 1.5rem; flex-shrink: 0; }
-    .bubble h4 { font-family: 'Fredoka', sans-serif; font-size: 1rem; margin-bottom: .15rem; }
-    .bubble p { font-size: .95rem; color: var(--soft); line-height: 1.45; }
-
-    /* Nav buttons */
-    .story-nav {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-top: 1.5rem;
-      gap: .75rem;
-    }
-    .btn {
-      font-family: 'Fredoka', sans-serif;
-      font-size: 1rem;
-      padding: .75rem 1.5rem;
-      border: none;
-      border-radius: 99px;
-      cursor: pointer;
-      transition: transform .2s, box-shadow .2s;
-      font-weight: 600;
-    }
-    .btn:hover { transform: scale(1.05); }
-    .btn:active { transform: scale(.98); }
-    .btn-next { background: var(--grass); color: white; box-shadow: 0 4px 0 #558b2f; }
-    .btn-next:hover { box-shadow: 0 6px 0 #558b2f; }
-    .btn-back { background: #dfe6e9; color: var(--ink); }
-    .btn-finish { background: var(--sun); color: var(--ink); box-shadow: 0 4px 0 #f9a825; }
-    .dots {
-      display: flex; gap: 6px;
-    }
-    .dot {
-      width: 10px; height: 10px;
-      border-radius: 50%;
-      background: #dfe6e9;
-      transition: all .3s;
-    }
-    .dot.on { background: var(--grass); transform: scale(1.3); }
-
-    /* Glossary */
-    .glossary-section {
-      margin-top: 2.5rem;
-      padding: 1.5rem;
-      background: var(--white);
-      border-radius: 24px;
-      border: 4px solid var(--pink);
-    }
-    .glossary-section h2 {
-      font-family: 'Fredoka', sans-serif;
-      text-align: center;
-      margin-bottom: 1rem;
-      font-size: 1.4rem;
-    }
-    .word-cards {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-      gap: .6rem;
-    }
-    .word-card {
-      perspective: 600px;
-      height: 100px;
-      cursor: pointer;
-    }
-    .word-inner {
-      width: 100%; height: 100%;
-      position: relative;
-      transition: transform .6s;
-      transform-style: preserve-3d;
-    }
-    .word-card.flipped .word-inner { transform: rotateY(180deg); }
-    .word-front, .word-back {
-      position: absolute; inset: 0;
-      backface-visibility: hidden;
-      border-radius: 14px;
-      display: flex; align-items: center; justify-content: center;
-      text-align: center;
-      padding: .5rem;
-      font-weight: 700;
-      border: 2px solid #dfe6e9;
-    }
-    .word-front { background: #e8f5e9; font-family: 'Fredoka', sans-serif; font-size: .95rem; }
-    .word-back { background: #fff8e1; transform: rotateY(180deg); font-size: .8rem; font-weight: 600; color: var(--soft); }
-
-    /* Confetti */
-    .confetti {
-      position: fixed;
-      width: 10px; height: 10px;
-      top: -10px;
-      z-index: 9999;
-      animation: confettiFall 3s linear forwards;
-      pointer-events: none;
-    }
-    @keyframes confettiFall {
-      to { transform: translateY(100vh) rotate(720deg); opacity: 0; }
-    }
-
-    .home-view { display: block; }
-    .home-view.hidden { display: none; }
-
-    footer {
-      text-align: center;
-      padding: 2rem 1rem;
-      font-size: .8rem;
-      color: var(--soft);
-    }
-  </style>
+  <title>SECP Companies Regulations 2024 — Interactive Guide</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fredoka:wght@500;600;700&family=Instrument+Serif&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <div class="floaters" id="floaters"></div>
-
-  <div class="wrap">
-    <div class="mascot-bar">
-      <div class="mascot" id="mascotFace">🤖</div>
-      <div class="mascot-speech" id="mascotText">
-        Hi! I'm <strong>Reggie</strong>! 👋 I'll help you learn SECP company rules — super easy, like a storybook!
+  <div id="modePicker">
+    <div class="picker-inner">
+      <h1>How would you like to learn?</h1>
+      <p>SECP Companies Regulations, 2024 — pick the style that fits you</p>
+      <div class="mode-cards">
+        <button type="button" class="mode-card kids" id="pickKids">
+          <span class="mc-emoji">🌈</span>
+          <h2>Kids Mode</h2>
+          <p>Short stories, big emojis, stars &amp; Reggie the Robot. Great for ages 8+.</p>
+        </button>
+        <button type="button" class="mode-card" id="pickNormal">
+          <span class="mc-emoji">📖</span>
+          <h2>Standard Mode</h2>
+          <p>Full interactive book with search, flows &amp; detail for business owners.</p>
+        </button>
       </div>
+      <p class="picker-foot">You can switch modes anytime · <a href="#" id="changeModeLink">change mode later</a></p>
     </div>
-
-    <div id="homeView" class="home-view">
-      <header class="hero">
-        <h1>📚 Company Rules<br/>Made Super Easy!</h1>
-        <p class="sub">Pakistan SECP · Companies Regulations 2024</p>
-        <div class="stars-row" id="starsRow"></div>
-        <p class="sub">Tap a chapter. Read the slides. Collect stars! ⭐</p>
-      </header>
-      <div class="chapter-grid" id="chapterGrid"></div>
-
-      <section class="glossary-section" id="glossary">
-        <h2>🃏 Word Cards — Tap to Flip!</h2>
-        <div class="word-cards" id="wordCards"></div>
-      </section>
-    </div>
-
-    <div class="story-card" id="storyCard">
-      <div class="story-title" id="storyTitle"></div>
-      <div class="story-official" id="storyOfficial"></div>
-      <div id="slideContainer"></div>
-      <div class="story-nav">
-        <button class="btn btn-back" id="btnBack">← Back</button>
-        <div class="dots" id="dots"></div>
-        <button class="btn btn-next" id="btnNext">Next →</button>
-      </div>
-    </div>
-
-    <footer>
-      🎓 Learn & have fun! · For real business, ask a grown-up or lawyer.<br/>
-      Based on SECP Companies Regulations, 2024
-    </footer>
   </div>
 
-  <script>
-    const STORIES = [
-      {
-        id: 0, emoji: '🏁', title: 'Start Here!',
-        official: 'Chapter I — The Beginning',
-        mascot: "Let's learn what these rule books are! 📖",
-        slides: [
-          { e: '📘', t: 'Imagine a <span class="highlight">company</span> is like a club. SECP is the <span class="highlight">teacher</span> who makes sure every club follows the rules!' },
-          { e: '📅', t: 'These rules are called <span class="highlight">Companies Regulations 2024</span>. They started in 2024. Everyone must follow them!' },
-          { e: '👑', t: 'If your club\'s old rules disagree with SECP — <span class="highlight">SECP wins!</span> The new rules are the boss.' },
-          { e: '🎉', t: 'You did it! Chapter 1 done. These rules help businesses be <span class="highlight">fair and safe</span> for everyone in Pakistan! 🇵🇰' }
-        ],
-        bubbles: [
-          { e: '📜', h: 'What is SECP?', p: 'A government team that watches companies so nobody cheats.' },
-          { e: '⚡', h: 'When?', p: 'Rules are ON now. No waiting!' }
-        ],
-        strip: ['📘 Rules exist', '→', '👑 SECP is boss', '→', '✅ Be fair']
-      },
-      {
-        id: 1, emoji: '🏷️', title: 'Pick a Name',
-        official: 'Chapter II — Company Name',
-        mascot: 'Your company needs a name — like naming your pet! 🐶',
-        slides: [
-          { e: '✏️', t: 'Before you start a company, you ask SECP: <span class="highlight">"Can I use this name?"</span> You can suggest 3 names!' },
-          { e: '⏰', t: 'If SECP says YES — you have <span class="highlight">60 days</span> (like 2 months) to finish starting your company. Or the name goes away!' },
-          { e: '🚫', t: 'You CANNOT use words like <span class="highlight">Bank, President, Army</span> unless special permission. SECP has a big "no-no" list!' },
-          { e: '🏦', t: 'Words like <span class="highlight">Finance, Islamic, University</span> need extra permission from SECP or other offices first.' },
-          { e: '✅', t: 'Got your name? Great! Now you can <span class="highlight">register your company</span>! ⭐' }
-        ],
-        bubbles: [
-          { e: '📝', h: 'App-1', p: 'The form you fill to ask for a name.' },
-          { e: '60', h: '60 days', p: 'How long your name is saved for you.' }
-        ],
-        strip: ['💡 Think of names', '→', '📮 Send App-1', '→', '✅ Name saved', '→', '🏢 Register']
-      },
-      {
-        id: 2, emoji: '🎂', title: 'Birth of a Company',
-        official: 'Chapter III — Starting a Company',
-        mascot: "Time to officially 'birth' your company! 🎂",
-        slides: [
-          { e: '📋', t: 'You fill <span class="highlight">Form-1</span> — like a big signup sheet. You also need MOA & AOA (your club\'s promise book & rule book).' },
-          { e: '🪪', t: 'Everyone important shows their <span class="highlight">CNIC</span> (ID card). If from another country — passport!' },
-          { e: '💻', t: 'You can do it <span class="highlight">online</span> on SECP e-services — like ordering pizza on an app! Or go in person.' },
-          { e: '🎓', t: 'SECP reads everything. If it\'s good — you get a <span class="highlight">Certificate of Incorporation</span>. That\'s your company\'s birth certificate! 🎉' }
-        ],
-        bubbles: [
-          { e: '📄', h: 'MOA', p: 'Says WHAT your company can do.' },
-          { e: '📑', h: 'AOA', p: 'Says HOW your company runs inside.' }
-        ],
-        strip: ['📋 Form-1', '→', '🪪 Show IDs', '→', '🔍 SECP checks', '→', '🎂 Certificate!']
-      },
-      {
-        id: 3, emoji: '🌍', title: 'Companies from Abroad',
-        official: 'Chapter IV — Foreign Companies',
-        mascot: 'A company from another country wants an office here! 🌏',
-        slides: [
-          { e: '🛬', t: 'A <span class="highlight">foreign company</span> is a business born in another country that wants to work in Pakistan.' },
-          { e: '📝', t: 'They must <span class="highlight">register with SECP</span> and show papers from their home country. Form-2!' },
-          { e: '🔍', t: 'They must tell who <span class="highlight">really owns</span> the company (UBO) — the boss behind the boss!' },
-          { e: '📊', t: 'Every year they send <span class="highlight">money reports</span> (accounts). If they leave Pakistan — they must tell SECP 30 days early!' }
-        ],
-        bubbles: [
-          { e: '🏢', h: 'Form-2', p: 'Signup form for foreign companies.' },
-          { e: '👤', h: 'UBO', p: 'The real person who owns 25% or controls the company.' }
-        ],
-        strip: ['🌍 Foreign co.', '→', '📝 Register', '→', '📊 Reports yearly']
-      },
-      {
-        id: 4, emoji: '📬', title: 'Sending Reports',
-        official: 'Chapter V — Forms & Reports',
-        mascot: 'Running a company means sending homework to SECP on time! 📬',
-        slides: [
-          { e: '📅', t: 'Every year you send an <span class="highlight">Annual Return</span> (Form-A) — like a report card for your company!' },
-          { e: '👔', t: 'New boss (director)? Change address? More shares? Each needs a <span class="highlight">special form</span>. Form-9, Form-21, Form-3...' },
-          { e: '👁️', t: 'SECP wants to know <span class="highlight">who really owns shares</span> — so bad guys can\'t hide. UBO forms!' },
-          { e: '💻', t: 'Most forms go on <span class="highlight">e-services</span> website. Do it on time = happy SECP! 😊' }
-        ],
-        bubbles: [
-          { e: '📋', h: 'Form-A', p: 'Yearly report card.' },
-          { e: '👔', h: 'Form-9', p: 'When directors change.' }
-        ],
-        strip: ['📌 Something changes', '→', '🔎 Find right form', '→', '💻 File online']
-      },
-      {
-        id: 5, emoji: '🗺️', title: 'SECP Offices',
-        official: 'Chapter VI — Where to Go',
-        mascot: 'SECP has offices in big cities — like post offices! 📮',
-        slides: [
-          { e: '🏛️', t: 'Offices in <span class="highlight">Karachi, Lahore, Islamabad</span> and more! You go to the one near your company address.' },
-          { e: '🔢', t: 'Every company gets a <span class="highlight">CUIN</span> number — like a student roll number. Never lose it!' },
-          { e: '🚚', t: 'Move your office to another city? Your <span class="highlight">files move</span> to that city\'s SECP office in 7 days.' }
-        ],
-        bubbles: [
-          { e: '🔢', h: 'CUIN', p: 'Your company\'s special ID number.' }
-        ],
-        strip: ['📍 Pick city office', '→', '🔢 Get CUIN', '→', '✅ Done!']
-      },
-      {
-        id: 6, emoji: '💚', title: 'Charity Companies',
-        official: 'Chapter VII — Helping Others (Section 42)',
-        mascot: 'Want to help people — not make profit? Special rules! 💚',
-        slides: [
-          { e: '🤝', t: 'A <span class="highlight">charity company</span> helps people (schools, hospitals, poor families). It needs a <span class="highlight">license</span> first!' },
-          { e: '👥', t: 'Need at least <span class="highlight">3 founders</span>. They should be educated, pay taxes, and care about the charity goal.' },
-          { e: '💰', t: 'All money must go to <span class="highlight">helping people</span> — not pockets! No politics. No cheating.' },
-          { e: '⏰', t: 'After license — you have <span class="highlight">90 days</span> to officially register the company. Tick tock! ⏰' }
-        ],
-        bubbles: [
-          { e: '📋', h: 'App-3', p: 'Form to ask for charity license.' },
-          { e: '🚫', h: 'No politics', p: 'Charity cannot support political parties.' }
-        ],
-        strip: ['💡 Charity idea', '→', '📋 App-3', '→', '✅ License', '→', '🎂 Register']
-      },
-      {
-        id: 7, emoji: '📈', title: 'More Shares',
-        official: 'Chapter VIII — New Shares',
-        mascot: 'Want to sell more pieces of your company? Listen up! 🧩',
-        slides: [
-          { e: '🧩', t: 'A company is like a pizza cut into <span class="highlight">slices (shares)</span>. Sometimes you make MORE slices to sell!' },
-          { e: '👨‍👩‍👧', t: '<span class="highlight">Right shares</span> = current owners get first chance to buy — like family gets first dibs!' },
-          { e: '🎁', t: '<span class="highlight">Bonus shares</span> = free extra slices from company savings. Nice gift!' },
-          { e: '🆕', t: 'Selling to <span class="highlight">new people</span>? Need big meeting vote + sometimes SECP must say OK too!' }
-        ],
-        bubbles: [
-          { e: '📊', h: 'Right issue', p: 'Offer new shares to current owners first.' },
-          { e: '🎁', h: 'Bonus', p: 'Free shares from company profits saved up.' }
-        ],
-        strip: ['🧩 More slices?', '→', '👥 Ask owners', '→', '✅ SECP OK', '→', '📈 Done']
-      },
-      {
-        id: 8, emoji: '↩️', title: 'Buying Own Shares',
-        official: 'Chapter IX — Buy-Back',
-        mascot: 'Sometimes a company buys its own slices back! ↩️',
-        slides: [
-          { e: '🍕', t: 'Buy-back = company <span class="highlight">buys its own shares back</span> from owners — like buying back pizza slices you sold before!' },
-          { e: '💵', t: 'Need <span class="highlight">saved money (profits)</span> to do it. Board + owners must vote YES.' },
-          { e: '📬', t: 'Offer goes to all owners fairly. They have <span class="highlight">7+ days</span> to say yes or no. Pay within 10 days!' }
-        ],
-        bubbles: [
-          { e: '↩️', h: 'Buy-back', p: 'Company repurchases its own shares.' }
-        ],
-        strip: ['💡 Decide buy-back', '→', '🗳️ Vote', '→', '📬 Offer', '→', '💵 Pay']
-      },
-      {
-        id: 9, emoji: '🧑‍💼', title: 'Paper Helpers',
-        official: 'Chapter X — Intermediaries',
-        mascot: 'Grown-ups who file papers for you — must be registered! 📄',
-        slides: [
-          { e: '🧑‍💼', t: 'An <span class="highlight">intermediary</span> is a trained person (like a lawyer or accountant) who files SECP forms FOR you.' },
-          { e: '🎓', t: 'They MUST be <span class="highlight">registered with SECP</span>. No registration = not allowed to help!' },
-          { e: '⚠️', t: 'Even if they mess up — <span class="highlight">YOU are still responsible</span>. Pick a good helper!' }
-        ],
-        bubbles: [
-          { e: '📋', h: 'App-5', p: 'Form for helpers to register.' }
-        ],
-        strip: ['🎓 Trained person', '→', '✅ SECP registered', '→', '📄 Files for you']
-      },
-      {
-        id: 10, emoji: '👨‍👩‍👧‍👦', title: 'Family of Companies',
-        official: 'Chapter XI — Groups',
-        mascot: 'A big company with little baby companies — that\'s a Group! 👨‍👩‍👧‍👦',
-        slides: [
-          { e: '🏠', t: 'A <span class="highlight">parent company</span> (holding) owns smaller companies (subsidiaries). Together = a <span class="highlight">Group</span>!' },
-          { e: '📝', t: 'Register the Group with SECP using <span class="highlight">App-6</span>. Tell who owns what.' },
-          { e: '💼', t: 'Groups can get special <span class="highlight">tax help</span> if they follow all the rules. Need accountant certificate!' }
-        ],
-        bubbles: [
-          { e: '👨‍👩‍👧', h: 'Holding co.', p: 'The parent that owns other companies.' }
-        ],
-        strip: ['🏠 Parent + kids', '→', '📋 App-6', '→', '✅ Group registered']
-      },
-      {
-        id: 11, emoji: '😴', title: 'Sleeping Company',
-        official: 'Chapter XII — Easy Exit',
-        mascot: 'Company doing nothing? You can put it to sleep forever! 😴',
-        slides: [
-          { e: '😴', t: 'A <span class="highlight">defunct company</span> = no business, no money owed, no trouble. Like a shop that closed long ago.' },
-          { e: '📋', t: 'Owners vote to <span class="highlight">remove name from SECP list</span>. File App-4 with promises (affidavits).' },
-          { e: '📰', t: 'SECP waits <span class="highlight">90 days</span> (newspaper notice). Nobody complains? Name removed. Company is gone. 👋' },
-          { e: '🚫', t: 'Cannot do this if you owe bank money, taxes, or are in trouble with police/courts!' }
-        ],
-        bubbles: [
-          { e: '😴', h: 'Defunct', p: 'Dead/sleeping company with no business.' },
-          { e: '90', h: '90 days', p: 'Waiting time before name is removed.' }
-        ],
-        strip: ['😴 No business', '→', '📋 App-4', '→', '⏰ 90 days', '→', '👋 Gone']
-      },
-      {
-        id: 12, emoji: '⚖️', title: 'Oops & Goodbye',
-        official: 'Chapter XIII — Penalties',
-        mascot: 'Last chapter! Break rules = trouble. Old books = thrown away! ⚖️',
-        slides: [
-          { e: '⚠️', t: 'If you <span class="highlight">don\'t follow rules</span> — you pay fines (penalties). Like getting a ticket for breaking traffic rules! 🚗' },
-          { e: '🗑️', t: 'Old rule books from 2017-2023 are <span class="highlight">thrown away</span>. Only 2024 rules matter now!' },
-          { e: '🏆', t: 'YOU FINISHED ALL CHAPTERS! You\'re a SECP Rules Champion! 🏆⭐⭐⭐' }
-        ],
-        bubbles: [
-          { e: '⚖️', h: 'Penalty', p: 'Fine for breaking company rules.' }
-        ],
-        strip: ['📖 Follow rules', '→', '😊 Stay safe', '→', '🏆 Champion!']
-      }
-    ];
+  <header class="top-bar hidden" id="topBar">
+    <span class="brand">SECP Regulations 2024</span>
+    <button type="button" id="modeToggle">Switch mode</button>
+  </header>
 
-    const WORDS = [
-      ['SECP', 'Government helpers who watch companies in Pakistan.'],
-      ['Company', 'A business club registered with the government.'],
-      ['MOA', 'Paper that says WHAT the company can do.'],
-      ['AOA', 'Paper that says HOW the company runs.'],
-      ['CUIN', 'Special ID number for every company.'],
-      ['Shares', 'Pieces of the company — like pizza slices!'],
-      ['Form-1', 'Paper to start a new company.'],
-      ['Registrar', 'SECP person who checks your papers.'],
-      ['License', 'Permission paper from SECP (for charities).'],
-      ['Defunct', 'Company that stopped working long ago.']
-    ];
+  <div id="kidsApp" class="hidden">
+    <div class="floaters" id="floaters"></div>
+    <div class="wrap">
+      <div class="mascot-bar">
+        <div class="mascot" id="mascotFace">🤖</div>
+        <div class="mascot-speech" id="mascotText">Hi! I'm <strong>Reggie</strong>! 👋</div>
+      </div>
+      <div id="kidsHome">
+        <header class="hero">
+          <h1>📚 Company Rules Made Fun!</h1>
+          <p class="sub">Tap a chapter · read slides · collect stars ⭐</p>
+          <div class="stars-row" id="starsRow"></div>
+        </header>
+        <div class="chapter-grid" id="chapterGrid"></div>
+        <section class="glossary-section">
+          <h2>🃏 Word Cards — Tap to Flip!</h2>
+          <div class="word-cards" id="wordCards"></div>
+        </section>
+      </div>
+      <div class="story-card" id="storyCard">
+        <div class="story-title" id="storyTitle"></div>
+        <div class="story-official" id="storyOfficial"></div>
+        <div id="slideContainer"></div>
+        <div class="story-nav">
+          <button type="button" class="btn btn-back" id="btnBack">← Back</button>
+          <div class="dots" id="dots"></div>
+          <button type="button" class="btn btn-next" id="btnNext">Next →</button>
+        </div>
+      </div>
+      <footer>🎓 For real business, ask a grown-up or lawyer · SECP Companies Regulations, 2024</footer>
+    </div>
+  </div>
 
-    const earned = new Set(JSON.parse(localStorage.getItem('secpKidsStars') || '[]'));
-    let currentCh = null;
-    let slideIdx = 0;
+  <div id="normalApp" class="hidden">
+    <div class="app">
+      <aside class="sidebar" id="sidebar">
+        <div class="sidebar-logo">SECP Guide</div>
+        <div class="sidebar-sub">Standard · Interactive Book</div>
+        <nav id="nav"></nav>
+        <div class="progress-wrap">
+          <div class="progress-label">Reading progress</div>
+          <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+        </div>
+      </aside>
+      <main class="main">
+        <div class="content">
+          <header class="hero">
+            <div class="badge">🇵🇰 SECP · Companies Regulations 2024</div>
+            <h1>Your friendly guide to<br/>company regulations</h1>
+            <p>Plain language, animated chapters, and everything you need to stay compliant.</p>
+          </header>
+          <div class="disclaimer">
+            <strong>Note:</strong> Educational summary only — not legal advice. Use the official SECP notification and consult a company secretary for filings.
+          </div>
+          <div class="search-box">
+            <span class="search-icon">🔍</span>
+            <input type="search" id="search" placeholder="Search… name reservation, foreign company, charity, forms" />
+          </div>
+          <div class="section-title">Start here</div>
+          <div class="quick-grid" id="quickGrid"></div>
+          <div id="chapters"></div>
+          <div class="section-title" id="glossary">Glossary — tap to flip</div>
+          <div class="glossary-grid" id="glossaryGrid"></div>
+          <div class="quiz-card">
+            <h3>Quick check</h3>
+            <p id="quizQuestion" style="color:var(--n-muted);font-size:.9rem;margin:.5rem 0"></p>
+            <div id="quizOptions"></div>
+            <p id="quizFeedback" style="min-height:1.25rem;margin-top:.5rem;font-size:.9rem"></p>
+            <button type="button" class="quiz-opt" id="nextQuiz" style="margin-top:.75rem;width:auto">Next question →</button>
+          </div>
+          <footer>Based on SECP Companies Regulations, 2024 (Companies Act, 2017)</footer>
+        </div>
+      </main>
+    </div>
+    <button type="button" class="menu-btn" id="menuBtn" aria-label="Menu">☰</button>
+  </div>
 
-    // Floaters
-    const emojis = ['⭐', '📘', '🏢', '✨', '🎈', '🇵🇰', '💡', '🎉'];
-    const fl = document.getElementById('floaters');
-    for (let i = 0; i < 12; i++) {
-      const s = document.createElement('span');
-      s.className = 'floater';
-      s.textContent = emojis[i % emojis.length];
-      s.style.left = (Math.random() * 100) + '%';
-      s.style.top = (Math.random() * 100) + '%';
-      s.style.animationDelay = (Math.random() * 5) + 's';
-      s.style.animationDuration = (8 + Math.random() * 8) + 's';
-      fl.appendChild(s);
-    }
-
-    // Stars
-    const starsRow = document.getElementById('starsRow');
-    STORIES.forEach((_, i) => {
-      const s = document.createElement('span');
-      s.className = 'star' + (earned.has(i) ? ' earned' : '');
-      s.textContent = '⭐';
-      s.id = 'star-' + i;
-      starsRow.appendChild(s);
-    });
-
-    // Chapter grid
-    const grid = document.getElementById('chapterGrid');
-    STORIES.forEach((ch, i) => {
-      const b = document.createElement('button');
-      b.className = 'ch-btn' + (earned.has(i) ? ' done' : '');
-      b.innerHTML = `<span class="emoji">${ch.emoji}</span>${ch.title}`;
-      b.onclick = () => openChapter(i);
-      grid.appendChild(b);
-    });
-
-    // Words
-    const wc = document.getElementById('wordCards');
-    WORDS.forEach(([w, d]) => {
-      const c = document.createElement('div');
-      c.className = 'word-card';
-      c.innerHTML = `<div class="word-inner"><div class="word-front">${w}</div><div class="word-back">${d}</div></div>`;
-      c.onclick = () => c.classList.toggle('flipped');
-      wc.appendChild(c);
-    });
-
-    function setMascot(msg, face = '🤖') {
-      document.getElementById('mascotText').innerHTML = msg;
-      document.getElementById('mascotFace').textContent = face;
-    }
-
-    function confetti() {
-      const colors = ['#ff8a80', '#ffd54f', '#81c784', '#64b5f6', '#b39ddb', '#f48fb1'];
-      for (let i = 0; i < 50; i++) {
-        const c = document.createElement('div');
-        c.className = 'confetti';
-        c.style.left = Math.random() * 100 + 'vw';
-        c.style.background = colors[i % colors.length];
-        c.style.animationDelay = Math.random() * 0.5 + 's';
-        c.style.borderRadius = Math.random() > .5 ? '50%' : '0';
-        document.body.appendChild(c);
-        setTimeout(() => c.remove(), 3500);
-      }
-    }
-
-    function openChapter(i) {
-      currentCh = i;
-      slideIdx = 0;
-      const ch = STORIES[i];
-      setMascot(ch.mascot, ch.emoji);
-      document.getElementById('homeView').classList.add('hidden');
-      document.getElementById('storyCard').classList.add('active');
-      document.getElementById('storyTitle').textContent = ch.emoji + ' ' + ch.title;
-      document.getElementById('storyOfficial').textContent = ch.official;
-      renderSlides(ch);
-      updateNav(ch);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function closeChapter() {
-      document.getElementById('homeView').classList.remove('hidden');
-      document.getElementById('storyCard').classList.remove('active');
-      setMascot("Hi! I'm <strong>Reggie</strong>! 👋 Pick another chapter or flip word cards!", '🤖');
-    }
-
-    function renderSlides(ch) {
-      const box = document.getElementById('slideContainer');
-      let html = '';
-      ch.slides.forEach((sl, i) => {
-        html += `<div class="slide ${i === slideIdx ? 'active' : ''}" data-slide="${i}">
-          <div class="slide-big-emoji">${sl.e}</div>
-          <p class="slide-text">${sl.t}</p>`;
-        if (i === ch.slides.length - 1 && ch.bubbles) {
-          html += '<div class="bubbles">';
-          ch.bubbles.forEach((b, j) => {
-            html += `<div class="bubble" style="animation-delay:${j * 0.1}s"><span class="b-emoji">${b.e}</span><div><h4>${b.h}</h4><p>${b.p}</p></div></div>`;
-          });
-          html += '</div>';
-        }
-        if (i === 0 && ch.strip) {
-          html += '<div class="pic-strip">';
-          ch.strip.forEach((s, j) => {
-            if (s === '→') html += '<span class="pic-arrow">→</span>';
-            else html += `<span class="pic-step" style="animation-delay:${j * 0.08}s">${s}</span>`;
-          });
-          html += '</div>';
-        }
-        html += '</div>';
-      });
-      box.innerHTML = html;
-
-      const dots = document.getElementById('dots');
-      dots.innerHTML = '';
-      ch.slides.forEach((_, i) => {
-        const d = document.createElement('span');
-        d.className = 'dot' + (i === slideIdx ? ' on' : '');
-        dots.appendChild(d);
-      });
-    }
-
-    function updateNav(ch) {
-      const back = document.getElementById('btnBack');
-      const next = document.getElementById('btnNext');
-      back.textContent = slideIdx === 0 ? '🏠 Home' : '← Back';
-      if (slideIdx >= ch.slides.length - 1) {
-        next.textContent = '⭐ Finish!';
-        next.className = 'btn btn-finish';
-      } else {
-        next.textContent = 'Next →';
-        next.className = 'btn btn-next';
-      }
-    }
-
-    document.getElementById('btnBack').onclick = () => {
-      if (slideIdx > 0) {
-        slideIdx--;
-        renderSlides(STORIES[currentCh]);
-        updateNav(STORIES[currentCh]);
-      } else closeChapter();
-    };
-
-    document.getElementById('btnNext').onclick = () => {
-      const ch = STORIES[currentCh];
-      if (slideIdx < ch.slides.length - 1) {
-        slideIdx++;
-        renderSlides(ch);
-        updateNav(ch);
-      } else {
-        earned.add(currentCh);
-        localStorage.setItem('secpKidsStars', JSON.stringify([...earned]));
-        document.getElementById('star-' + currentCh)?.classList.add('earned');
-        grid.children[currentCh]?.classList.add('done');
-        confetti();
-        setMascot('🎉 <strong>Star earned!</strong> You finished "' + ch.title + '"!', '🏆');
-        setTimeout(closeChapter, 1800);
-      }
-    };
-  </script>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
 </body>
 </html>

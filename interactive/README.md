@@ -1,17 +1,17 @@
-# 🎮 Animated Storybook
+# 🎮 Interactive Guide (Dual Mode)
 
-Meet **Reggie the Robot** 🤖 and learn SECP rules like a game!
+Choose your learning style when you open the app:
 
-## How to play
+| Mode | Best for |
+|------|----------|
+| **🌈 Kids Mode** | Ages 8+, story slides, stars, Reggie the Robot |
+| **📖 Standard Mode** | Business owners — search, sidebar, full detail |
 
-1. Tap a **chapter** on the home screen
-2. Read each **slide** — tap **Next →**
-3. Finish the chapter — earn a **⭐ star**
-4. Flip **word cards** at the bottom to learn big words
+Switch anytime with the button at the top.
 
-## Open the game
+## Open the guide
 
-**[▶ Launch Storybook](index.html)**
+**[▶ Launch Interactive Guide](index.html)**
 
 {% hint style="info" %}
 Works offline after download. Best on phone, tablet, or computer.

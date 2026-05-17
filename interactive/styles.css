@@ -6,11 +6,18 @@ html { scroll-behavior: smooth; }
 /* Mode picker */
 #modePicker {
   position: fixed; inset: 0; z-index: 200;
-  display: flex; align-items: center; justify-content: center;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 1rem;
   padding: 1.5rem;
   background: linear-gradient(135deg, #0c1222 0%, #1a2744 50%, #2d1b4e 100%);
 }
 #modePicker.hidden { display: none !important; }
+.picker-lang-row { width: 100%; max-width: 520px; display: flex; justify-content: flex-end; padding: 0 .25rem; }
+.picker-lang { font-size: .9rem; }
+body.lang-ur #modePicker .picker-inner h1,
+body.lang-ur #modePicker .picker-inner > p,
+body.lang-ur #modePicker .mode-card h2,
+body.lang-ur #modePicker .mode-card p { font-family: 'Noto Nastaliq Urdu', serif; line-height: 1.85; }
 .picker-inner { max-width: 520px; width: 100%; text-align: center; color: #e8edf7; }
 .picker-inner h1 {
   font-family: 'Instrument Serif', Georgia, serif;
@@ -57,6 +64,46 @@ html { scroll-behavior: smooth; }
 body[data-mode="kids"] .top-bar { background: rgba(255,255,255,.85); border-color: rgba(0,0,0,.06); }
 .top-bar .brand { font-weight: 700; font-size: .9rem; color: #fff; }
 body[data-mode="kids"] .top-bar .brand { color: #2d3436; }
+.top-bar-actions { display: flex; gap: .5rem; align-items: center; }
+.lang-toggle {
+  font-family: inherit; font-size: .78rem; font-weight: 700;
+  padding: .4rem .75rem; border-radius: 99px; cursor: pointer;
+  border: 2px solid rgba(255,255,255,.25); background: transparent; color: #fff;
+}
+body[data-mode="kids"] .lang-toggle { border-color: #7cb342; color: #558b2f; background: #fff; }
+.lang-toggle:hover { transform: scale(1.05); }
+
+/* Urdu typography */
+body.lang-ur #kidsApp,
+body.lang-ur #kidsApp .slide-text,
+body.lang-ur #kidsApp .mascot-speech,
+body.lang-ur #kidsApp .ch-btn {
+  font-family: 'Noto Nastaliq Urdu', 'Nunito', serif;
+}
+body.lang-ur #kidsApp .slide-text { font-size: 1.35rem; line-height: 2; }
+body.lang-ur #kidsApp .hero h1 { font-family: 'Noto Nastaliq Urdu', 'Fredoka', serif; font-size: 1.6rem; }
+body.lang-ur #normalApp .plain-box { font-family: 'Noto Nastaliq Urdu', 'DM Sans', serif; line-height: 2; font-size: 1rem; }
+
+.slide-tools { text-align: center; margin: .75rem 0; }
+.read-aloud-btn {
+  font-family: inherit; font-size: .85rem; font-weight: 700;
+  padding: .55rem 1.1rem; border-radius: 99px; cursor: pointer;
+  border: 2px solid #5b8def; background: #e3f2fd; color: #1565c0;
+  transition: all .2s;
+}
+body[data-mode="kids"] .read-aloud-btn {
+  border-color: #7cb342; background: #e8f5e9; color: #33691e;
+}
+.read-aloud-btn:hover { transform: scale(1.04); }
+.read-aloud-btn.speaking { background: #ff8a80; border-color: #e53935; color: #fff; animation: pulseSpeak 1s ease infinite; }
+@keyframes pulseSpeak { 50% { box-shadow: 0 0 0 6px rgba(255,138,128,.35); } }
+
+#normalApp .plain-box-wrap { position: relative; }
+#normalApp .plain-read-aloud {
+  margin-top: .5rem;
+  font-size: .78rem;
+  padding: .4rem .85rem;
+}
 #modeToggle {
   font-family: inherit; font-size: .8rem; font-weight: 600;
   padding: .45rem .9rem; border-radius: 99px; border: none; cursor: pointer;

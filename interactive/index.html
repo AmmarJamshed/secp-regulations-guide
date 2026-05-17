@@ -6,24 +6,27 @@
   <title>SECP Companies Regulations 2024 — Interactive Guide</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fredoka:wght@500;600;700&family=Instrument+Serif&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fredoka:wght@500;600;700&family=Instrument+Serif&family=Noto+Nastaliq+Urdu:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
   <div id="modePicker">
+    <div class="picker-lang-row">
+      <button type="button" class="lang-toggle picker-lang" id="pickerLangToggle" title="Switch language">اردو</button>
+    </div>
     <div class="picker-inner">
-      <h1>How would you like to learn?</h1>
-      <p>SECP Companies Regulations, 2024 — pick the style that fits you</p>
+      <h1 id="pickerTitle">How would you like to learn?</h1>
+      <p id="pickerSub">SECP Companies Regulations, 2024 — pick the style that fits you</p>
       <div class="mode-cards">
         <button type="button" class="mode-card kids" id="pickKids">
           <span class="mc-emoji">🌈</span>
-          <h2>Kids Mode</h2>
-          <p>Short stories, big emojis, stars &amp; Reggie the Robot. Great for ages 8+.</p>
+          <h2 id="pickKidsTitle">Kids Mode</h2>
+          <p id="pickKidsDesc">Short stories, big emojis, stars &amp; Reggie. English or Urdu + read aloud!</p>
         </button>
         <button type="button" class="mode-card" id="pickNormal">
           <span class="mc-emoji">📖</span>
-          <h2>Standard Mode</h2>
-          <p>Full interactive book with search, flows &amp; detail for business owners.</p>
+          <h2 id="pickNormalTitle">Standard Mode</h2>
+          <p id="pickNormalDesc">Full book with search, flows &amp; read-aloud on every section.</p>
         </button>
       </div>
       <p class="picker-foot">You can switch modes anytime · <a href="#" id="changeModeLink">change mode later</a></p>
@@ -32,7 +35,10 @@
 
   <header class="top-bar hidden" id="topBar">
     <span class="brand">SECP Regulations 2024</span>
-    <button type="button" id="modeToggle">Switch mode</button>
+    <div class="top-bar-actions">
+      <button type="button" class="lang-toggle" id="langToggle" title="Switch language">اردو</button>
+      <button type="button" id="modeToggle">Switch mode</button>
+    </div>
   </header>
 
   <div id="kidsApp" class="hidden">
@@ -58,6 +64,9 @@
         <div class="story-title" id="storyTitle"></div>
         <div class="story-official" id="storyOfficial"></div>
         <div id="slideContainer"></div>
+        <div class="slide-tools">
+          <button type="button" class="read-aloud-btn" id="kidsReadAloud">🔊 Read aloud</button>
+        </div>
         <div class="story-nav">
           <button type="button" class="btn btn-back" id="btnBack">← Back</button>
           <div class="dots" id="dots"></div>
@@ -113,6 +122,9 @@
   </div>
 
   <script src="data.js"></script>
+  <script src="data-ur.js"></script>
+  <script src="i18n.js"></script>
+  <script src="speech.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

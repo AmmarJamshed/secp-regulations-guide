@@ -1,8 +1,13 @@
 (function () {
   const D = window.SECP_DATA;
+  const UR = window.SECP_UR;
+  const I18N = window.SECP_I18N;
+  const SPEECH = window.SECP_SPEECH;
   const MODE_KEY = 'secpGuideMode';
+  const LANG_KEY = 'secpLang';
 
   let mode = localStorage.getItem(MODE_KEY);
+  let lang = localStorage.getItem(LANG_KEY) || 'en';
   let kidsCurrentCh = null;
   let kidsSlideIdx = 0;
   let quizIdx = 0;
@@ -15,6 +20,136 @@
   const kidsApp = document.getElementById('kidsApp');
   const normalApp = document.getElementById('normalApp');
   const modeToggle = document.getElementById('modeToggle');
+  const langToggle = document.getElementById('langToggle');
+
+  function t(key) {
+    return (I18N[lang] && I18N[lang][key]) || I18N.en[key] || key;
+  }
+
+  function getChapter(i) {
+    const ch = D.chapters[i];
+    if (lang !== 'ur' || !UR?.chapters?.[i]) return ch;
+    const u = UR.chapters[i];
+    return {
+      ...ch,
+      kidsTitle: u.kidsTitle,
+      kidsMascot: u.kidsMascot,
+      kidsSlides: u.kidsSlides,
+      kidsBubbles: u.kidsBubbles,
+      kidsStrip: u.kidsStrip,
+      simple: u.simple || ch.simple
+    };
+  }
+
+  function applyLangUI() {
+    document.body.classList.toggle('lang-ur', lang === 'ur');
+    document.documentElement.lang = lang === 'ur' ? 'ur' : 'en';
+    if (langToggle) langToggle.textContent = t('switchLang');
+    const plt = document.getElementById('pickerLangToggle');
+    if (plt) plt.textContent = t('switchLang');
+
+    const pickerTitle = document.getElementById('pickerTitle');
+    const pickerSub = document.getElementById('pickerSub');
+    const pickKidsTitle = document.getElementById('pickKidsTitle');
+    const pickKidsDesc = document.getElementById('pickKidsDesc');
+    const pickNormalTitle = document.getElementById('pickNormalTitle');
+    const pickNormalDesc = document.getElementById('pickNormalDesc');
+    if (pickerTitle) pickerTitle.textContent = t('pickerTitle');
+    if (pickerSub) pickerSub.textContent = t('pickerSub');
+    if (pickKidsTitle) pickKidsTitle.textContent = t('pickerKids');
+    if (pickKidsDesc) pickKidsDesc.textContent = t('pickerKidsDesc');
+    if (pickNormalTitle) pickNormalTitle.textContent = t('pickerNormal');
+    if (pickNormalDesc) pickNormalDesc.textContent = t('pickerNormalDesc');
+    const foot = document.querySelector('.picker-foot');
+    if (foot) {
+      foot.innerHTML = t('pickerFoot').replace(
+        t('changeModeLater'),
+        '<a href="#" id="changeModeLink">' + t('changeModeLater') + '</a>'
+      );
+    }
+
+    const kh = document.querySelector('#kidsHome .hero h1');
+    const ks = document.querySelector('#kidsHome .hero .sub');
+    const kw = document.querySelector('.glossary-section h2');
+    const kf = document.querySelector('#kidsApp footer');
+    if (kh) kh.textContent = t('kidsHero');
+    if (ks) ks.textContent = t('kidsSub');
+    if (kw) kw.textContent = t('wordCards');
+    if (kf) kf.textContent = t('footerKids') + ' · SECP Companies Regulations, 2024';
+
+    const search = document.getElementById('search');
+    if (search) search.placeholder = t('searchPh');
+
+    const gl = document.querySelector('#normalApp .section-title#glossary');
+    if (gl) gl.textContent = t('glossary');
+    const pl = document.querySelector('#normalApp .progress-label');
+    if (pl) pl.textContent = t('progress');
+
+    const kra = document.getElementById('kidsReadAloud');
+    if (kra) updateReadAloudBtn(kra);
+
+    if (kidsInited) rebuildKidsGrid();
+    if (kidsInited) rebuildWordCards();
+    if (kidsCurrentCh !== null && document.getElementById('storyCard')?.classList.contains('active')) {
+      const ch = getChapter(kidsCurrentCh);
+      document.getElementById('storyTitle').textContent = ch.emoji + ' ' + ch.kidsTitle;
+      renderKidsSlides(ch);
+      updateKidsNav(ch);
+      setMascot(ch.kidsMascot, ch.emoji);
+    } else if (kidsInited) {
+      setMascot(t('mascotHome'), '🤖');
+    }
+
+    if (normalInited) applyNormalLang();
+  }
+
+  function setLang(l) {
+    lang = l;
+    localStorage.setItem(LANG_KEY, l);
+    SPEECH.stop();
+    applyLangUI();
+  }
+
+
+  function openModePicker() {
+    SPEECH.stop();
+    picker.classList.remove('hidden');
+    document.getElementById('topBar')?.classList.add('hidden');
+    kidsApp.classList.add('hidden');
+    normalApp.classList.add('hidden');
+    document.body.dataset.mode = '';
+  }
+
+  function toggleLang() {
+    setLang(lang === 'en' ? 'ur' : 'en');
+  }
+
+  langToggle?.addEventListener('click', toggleLang);
+
+  function updateReadAloudBtn(btn) {
+    if (!btn) return;
+    btn.textContent = SPEECH.isSpeaking() ? t('stopReading') : t('readAloud');
+    btn.classList.toggle('speaking', SPEECH.isSpeaking());
+  }
+
+  document.addEventListener('secp-speech-end', () => {
+    document.querySelectorAll('.read-aloud-btn').forEach(updateReadAloudBtn);
+  });
+  document.addEventListener('secp-speech-start', () => {
+    document.querySelectorAll('.read-aloud-btn').forEach(updateReadAloudBtn);
+  });
+
+  function bindReadAloud(btn, getText) {
+    btn.addEventListener('click', () => {
+      if (SPEECH.isSpeaking()) {
+        SPEECH.stop();
+        return;
+      }
+      const text = typeof getText === 'function' ? getText() : getText;
+      SPEECH.speak(text, lang);
+      updateReadAloudBtn(btn);
+    });
+  }
 
   function confetti() {
     const colors = ['#ff8a80', '#ffd54f', '#81c784', '#64b5f6', '#b39ddb', '#f48fb1'];
@@ -37,7 +172,8 @@
     document.getElementById('topBar')?.classList.remove('hidden');
     kidsApp.classList.toggle('hidden', m !== 'kids');
     normalApp.classList.toggle('hidden', m !== 'normal');
-    if (modeToggle) modeToggle.textContent = m === 'kids' ? '📖 Standard Mode' : '🌈 Kids Mode';
+    if (modeToggle) modeToggle.textContent = m === 'kids' ? '📖 ' + t('pickerNormal') : '🌈 ' + t('pickerKids');
+    applyLangUI();
     if (m === 'kids') initKids();
     if (m === 'normal') initNormal();
     window.scrollTo(0, 0);
@@ -48,22 +184,58 @@
   modeToggle?.addEventListener('click', () => setMode(mode === 'kids' ? 'normal' : 'kids'));
   document.getElementById('changeModeLink')?.addEventListener('click', (e) => {
     e.preventDefault();
-    picker.classList.remove('hidden');
-    document.getElementById('topBar')?.classList.add('hidden');
-    kidsApp.classList.add('hidden');
-    normalApp.classList.add('hidden');
-    document.body.dataset.mode = '';
+    openModePicker();
   });
 
   function setMascot(msg, face) {
-    const t = document.getElementById('mascotText');
+    const el = document.getElementById('mascotText');
     const f = document.getElementById('mascotFace');
-    if (t) t.innerHTML = msg;
+    if (el) el.innerHTML = msg;
     if (f) f.textContent = face || '🤖';
   }
 
+  function rebuildKidsGrid() {
+    const grid = document.getElementById('chapterGrid');
+    if (!grid) return;
+    grid.innerHTML = '';
+    D.chapters.forEach((ch, i) => {
+      const c = getChapter(i);
+      const b = document.createElement('button');
+      b.className = 'ch-btn' + (earned.has(i) ? ' done' : '');
+      b.innerHTML = `<span class="emoji">${c.emoji}</span>${c.kidsTitle}`;
+      b.onclick = () => openKidsChapter(i);
+      grid.appendChild(b);
+    });
+  }
+
+  function rebuildWordCards() {
+    const wc = document.getElementById('wordCards');
+    if (!wc) return;
+    const list = lang === 'ur' && UR?.glossaryKids ? UR.glossaryKids : D.glossaryKids;
+    wc.innerHTML = '';
+    list.forEach(([w, d]) => {
+      const card = document.createElement('div');
+      card.className = 'word-card';
+      const inner = document.createElement('div');
+      inner.className = 'word-inner';
+      const front = document.createElement('div');
+      front.className = 'word-front';
+      front.textContent = w;
+      const back = document.createElement('div');
+      back.className = 'word-back';
+      back.textContent = d;
+      inner.append(front, back);
+      card.append(inner);
+      card.onclick = () => card.classList.toggle('flipped');
+      wc.appendChild(card);
+    });
+  }
+
   function initKids() {
-    if (kidsInited) return;
+    if (kidsInited) {
+      applyLangUI();
+      return;
+    }
     kidsInited = true;
 
     const floaters = document.getElementById('floaters');
@@ -89,42 +261,31 @@
       starsRow.appendChild(s);
     });
 
-    const grid = document.getElementById('chapterGrid');
-    grid.innerHTML = '';
-    D.chapters.forEach((ch, i) => {
-      const b = document.createElement('button');
-      b.className = 'ch-btn' + (earned.has(i) ? ' done' : '');
-      b.innerHTML = `<span class="emoji">${ch.emoji}</span>${ch.kidsTitle}`;
-      b.onclick = () => openKidsChapter(i);
-      grid.appendChild(b);
-    });
+    rebuildKidsGrid();
+    rebuildWordCards();
 
-    const wc = document.getElementById('wordCards');
-    wc.innerHTML = '';
-    D.glossaryKids.forEach(([w, d]) => {
-      const card = document.createElement('div');
-      card.className = 'word-card';
-      const inner = document.createElement('div');
-      inner.className = 'word-inner';
-      const front = document.createElement('div');
-      front.className = 'word-front';
-      front.textContent = w;
-      const back = document.createElement('div');
-      back.className = 'word-back';
-      back.textContent = d;
-      inner.append(front, back);
-      card.append(inner);
-      card.onclick = () => card.classList.toggle('flipped');
-      wc.appendChild(card);
-    });
+    const kra = document.getElementById('kidsReadAloud');
+    if (kra) {
+      bindReadAloud(kra, () => {
+        const ch = getChapter(kidsCurrentCh);
+        const sl = ch.kidsSlides[kidsSlideIdx];
+        if (!sl) return '';
+        let text = SPEECH.stripHtml(sl.t);
+        if (kidsSlideIdx === ch.kidsSlides.length - 1 && ch.kidsBubbles) {
+          text += '. ' + ch.kidsBubbles.map(b => b.h + ': ' + b.p).join('. ');
+        }
+        return text;
+      });
+    }
 
-    setMascot("Hi! I'm <strong>Reggie</strong>! 👋 Pick a chapter and collect stars!", '🤖');
+    setMascot(t('mascotHome'), '🤖');
   }
 
   function openKidsChapter(i) {
     kidsCurrentCh = i;
     kidsSlideIdx = 0;
-    const ch = D.chapters[i];
+    SPEECH.stop();
+    const ch = getChapter(i);
     setMascot(ch.kidsMascot, ch.emoji);
     document.getElementById('kidsHome').classList.add('hidden');
     document.getElementById('storyCard').classList.add('active');
@@ -136,9 +297,10 @@
   }
 
   function closeKidsChapter() {
+    SPEECH.stop();
     document.getElementById('kidsHome').classList.remove('hidden');
     document.getElementById('storyCard').classList.remove('active');
-    setMascot('Pick another chapter or flip word cards! 🃏', '🤖');
+    setMascot(t('mascotCards'), '🤖');
   }
 
   function renderKidsSlides(ch) {
@@ -159,13 +321,13 @@
         html += '<div class="pic-strip">';
         ch.kidsStrip.forEach((s, j) => {
           if (s === '→') html += '<span class="pic-arrow">→</span>';
-          else html += `<span class="pic-step" style="animation-delay:${j * 0.08}s">${s}</span>`;
+          else html += `<span class="pic-step">${s}</span>`;
         });
         html += '</div>';
       }
       html += '</div>';
     });
-    box.innerHTML = html.replace(/motion\.div/g, 'div');
+    box.innerHTML = html;
 
     const dots = document.getElementById('dots');
     dots.innerHTML = '';
@@ -177,27 +339,28 @@
   }
 
   function updateKidsNav(ch) {
-    document.getElementById('btnBack').textContent = kidsSlideIdx === 0 ? '🏠 Home' : '← Back';
+    document.getElementById('btnBack').textContent = kidsSlideIdx === 0 ? t('home') : t('back');
     const next = document.getElementById('btnNext');
     if (kidsSlideIdx >= ch.kidsSlides.length - 1) {
-      next.textContent = '⭐ Finish!';
+      next.textContent = t('finish');
       next.className = 'btn btn-finish';
     } else {
-      next.textContent = 'Next →';
+      next.textContent = t('next');
       next.className = 'btn btn-next';
     }
+    updateReadAloudBtn(document.getElementById('kidsReadAloud'));
   }
 
   document.getElementById('btnBack')?.addEventListener('click', () => {
     if (kidsSlideIdx > 0) {
       kidsSlideIdx--;
-      renderKidsSlides(D.chapters[kidsCurrentCh]);
-      updateKidsNav(D.chapters[kidsCurrentCh]);
+      renderKidsSlides(getChapter(kidsCurrentCh));
+      updateKidsNav(getChapter(kidsCurrentCh));
     } else closeKidsChapter();
   });
 
   document.getElementById('btnNext')?.addEventListener('click', () => {
-    const ch = D.chapters[kidsCurrentCh];
+    const ch = getChapter(kidsCurrentCh);
     if (kidsSlideIdx < ch.kidsSlides.length - 1) {
       kidsSlideIdx++;
       renderKidsSlides(ch);
@@ -208,13 +371,42 @@
       document.getElementById('star-' + kidsCurrentCh)?.classList.add('earned');
       document.querySelectorAll('#chapterGrid .ch-btn')[kidsCurrentCh]?.classList.add('done');
       confetti();
-      setMascot('🎉 <strong>Star earned!</strong> Great job!', '🏆');
+      setMascot(t('starEarned'), '🏆');
       setTimeout(closeKidsChapter, 1600);
     }
   });
 
+  function applyNormalLang() {
+    document.querySelectorAll('#normalApp .plain-box[data-en]').forEach(box => {
+      box.textContent = lang === 'ur' ? box.dataset.ur : box.dataset.en;
+    });
+    const gg = document.getElementById('glossaryGrid');
+    if (!gg) return;
+    const list = lang === 'ur' && UR?.glossaryNormal ? UR.glossaryNormal : D.glossaryNormal;
+    gg.innerHTML = '';
+    list.forEach(([w, d]) => {
+      const c = document.createElement('div');
+      c.className = 'glossary-card';
+      const inner = document.createElement('div');
+      inner.className = 'glossary-inner';
+      const front = document.createElement('div');
+      front.className = 'glossary-front';
+      front.textContent = w;
+      const back = document.createElement('div');
+      back.className = 'glossary-back';
+      back.textContent = d;
+      inner.append(front, back);
+      c.append(inner);
+      c.onclick = () => c.classList.toggle('flipped');
+      gg.appendChild(c);
+    });
+  }
+
   function initNormal() {
-    if (normalInited) return;
+    if (normalInited) {
+      applyNormalLang();
+      return;
+    }
     normalInited = true;
 
     const nav = document.getElementById('nav');
@@ -245,7 +437,7 @@
 
     const container = document.getElementById('chapters');
     container.innerHTML = '';
-    D.chapters.forEach(ch => {
+    D.chapters.forEach((ch, idx) => {
       const sec = document.createElement('section');
       sec.className = 'chapter';
       sec.id = ch.id;
@@ -264,20 +456,32 @@
       meta.append(h2, off);
       header.append(num, meta);
 
+      const plainWrap = document.createElement('div');
+      plainWrap.className = 'plain-box-wrap';
       const plain = document.createElement('div');
       plain.className = 'plain-box';
-      plain.textContent = ch.simple;
-      sec.append(header, plain);
+      plain.dataset.en = ch.simple;
+      plain.dataset.ur = UR?.chapters?.[idx]?.simple || ch.simple;
+      plain.textContent = lang === 'ur' ? plain.dataset.ur : plain.dataset.en;
+
+      const readBtn = document.createElement('button');
+      readBtn.type = 'button';
+      readBtn.className = 'read-aloud-btn plain-read-aloud';
+      readBtn.textContent = t('readAloud');
+      bindReadAloud(readBtn, () => plain.textContent);
+
+      plainWrap.append(plain, readBtn);
+      sec.append(header, plainWrap);
 
       if (ch.flow) {
         const flow = document.createElement('div');
         flow.className = 'flow';
         ch.flow.forEach(s => {
           if (s === '→') {
-            const a = document.createElement('span');
-            a.className = 'flow-arrow';
-            a.textContent = '→';
-            flow.appendChild(a);
+            const ar = document.createElement('span');
+            ar.className = 'flow-arrow';
+            ar.textContent = '→';
+            flow.appendChild(ar);
           } else {
             const st = document.createElement('span');
             st.className = 'flow-step';
@@ -304,7 +508,14 @@
         const ref = document.createElement('div');
         ref.className = 'reg-ref';
         ref.textContent = r.ref;
-        body.append(h4, p, ref);
+        const rb = document.createElement('button');
+        rb.type = 'button';
+        rb.className = 'read-aloud-btn';
+        rb.style.marginTop = '.4rem';
+        rb.style.fontSize = '.72rem';
+        rb.textContent = t('readAloud');
+        bindReadAloud(rb, () => r.title + '. ' + r.text);
+        body.append(h4, p, ref, rb);
         li.append(icon, body);
         ul.appendChild(li);
       });
@@ -312,24 +523,7 @@
       container.appendChild(sec);
     });
 
-    const gg = document.getElementById('glossaryGrid');
-    gg.innerHTML = '';
-    D.glossaryNormal.forEach(([w, d]) => {
-      const card = document.createElement('div');
-      card.className = 'glossary-card';
-      const inner = document.createElement('div');
-      inner.className = 'glossary-inner';
-      const front = document.createElement('div');
-      front.className = 'glossary-front';
-      front.textContent = w;
-      const back = document.createElement('div');
-      back.className = 'glossary-back';
-      back.textContent = d;
-      inner.append(front, back);
-      card.append(inner);
-      card.onclick = () => card.classList.toggle('flipped');
-      gg.appendChild(card);
-    });
+    applyNormalLang();
 
     renderQuiz();
     document.getElementById('nextQuiz')?.addEventListener('click', () => {
@@ -375,11 +569,13 @@
 
   function renderQuiz() {
     const q = D.quiz[quizIdx];
-    document.getElementById('quizQuestion').textContent = q.q;
+    const qq = document.getElementById('quizQuestion');
+    if (qq) qq.textContent = q.q;
     const opts = document.getElementById('quizOptions');
     const fb = document.getElementById('quizFeedback');
+    if (!opts) return;
     opts.innerHTML = '';
-    fb.textContent = '';
+    if (fb) fb.textContent = '';
     q.opts.forEach((o, i) => {
       const btn = document.createElement('button');
       btn.className = 'quiz-opt';
@@ -390,16 +586,24 @@
           if (j === q.ans) b.classList.add('correct');
           else if (j === i && i !== q.ans) b.classList.add('wrong');
         });
-        fb.textContent = (i === q.ans ? '✓ ' : '✗ ') + q.exp;
-        fb.style.color = i === q.ans ? 'var(--n-accent)' : 'var(--n-danger)';
+        if (fb) {
+          fb.textContent = (i === q.ans ? '✓ ' : '✗ ') + q.exp;
+          fb.style.color = i === q.ans ? 'var(--n-accent)' : 'var(--n-danger)';
+        }
       };
       opts.appendChild(btn);
     });
+    const nq = document.getElementById('nextQuiz');
+    if (nq) nq.textContent = t('nextQuiz');
   }
 
   document.getElementById('menuBtn')?.addEventListener('click', () => {
     document.getElementById('sidebar')?.classList.toggle('open');
   });
 
-  if (mode === 'kids' || mode === 'normal') setMode(mode);
+  if (mode === 'kids' || mode === 'normal') {
+    setMode(mode);
+  } else {
+    applyLangUI();
+  }
 })();
